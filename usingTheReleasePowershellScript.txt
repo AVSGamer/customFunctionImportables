@@ -1,2 +1,4 @@
 example:
 powershell -ExecutionPolicy Bypass -File .\tag_release.ps1 -CommitMessage "Initial release"
+
+above is for Windows usage only.. Highly unnecessary even..
