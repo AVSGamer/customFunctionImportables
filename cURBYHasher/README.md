@@ -1,28 +1,31 @@
-CURBy Randomness Mapping & Quantifiable Password Hasher
+# CURBy Randomness Mapping & Quantifiable Password Hasher
 
 Project Status: EARLY PROOF OF CONCEPT
 Built as an early proof of concept. Expect breaking changes, incomplete edge-case coverage, and active API iteration.
 A deterministic transformation utility and portable C99/C++ library (curby.h / curby.c) that fetches 512-bit SHA3-512 randomness pulses from the University of Colorado Boulder CURBy (Colorado University Randomness Beacon) Twine network, maps hex chunks into mathematical operators and numeric factors, and evaluates chained unsigned 64-bit integer operations across input passwords.
 
-Core Architecture
+## Core Architecture
 
-1. Multi-Chain Twine Beacon Ingestion (get_curby_hex.sh / curby.c):
-	• Queries https://random.colorado.edu/api/chains/<CHAIN_CID>/pulses/<target> (latest or a specific pulse index).
-	• Defaults to CURBy-RNG (bafyriqci6f3st2mg7gq733ho4zvvth32zpy2mtiylixwmhoz6d627eo3jfpmbxepe54u2zdvymonq5sp3armtm4rodxsynsirr5g3xsbd3q4s), while allowing selection of any CURBy network chain via alias, menu number (1–7), or full bafy... CID.
-	• Extracts the 512-bit (128-hex-character) SHA3-512 CID digest from either DAG-JSON (Base32 CIDv1 b...) or binary IPLD CARv1/CBOR payloads (0x01 <codec> 0x14 0x40 + 64-byte digest).
-	• Automatically adapts to schema differences across chains (ISO-8601 timestamp, OpenWeatherMap Unix integer dt, drand round fallback, or omitted/binary TSA timestamps).
-2. Customizable Hex-to-Operation Mapping (pair_mappings.conf & generate_mappings.sh):
-	• CHUNK_SIZE is automatically loaded from the selected pair_mappings.conf file (and validated during --verify).
-	• Maps fixed-width hex chunks to arithmetic/bitwise operators (+, -, *, ^) via OP_MAP and non-zero digits (1–9, preventing zero-multiplication collapse) via NUM_MAP.
-3. Chained Unsigned 64-Bit Evaluation:
-	• Slices the 128-character hex stream into complete transformation terms of length CHUNK_SIZE * (1 + DIGITS_PER_FACTOR).
-	• Evaluates each password character sequentially using unsigned 64-bit wraparound arithmetic (mod 2^64):
-\(\text{Acc}_{i}=f_{\text{terms}}\big(\text{ASCII}(c_{i})\oplus \text{Acc}_{i-1}\big)\mathinner{\;\left(\mod \,2^{64}\right)},\quad \text{Acc}_{0}=0\)
-	• Emits a self-describing verifiable hash string:text
-curby:<pulse_index>:c<chunk_size>:d<digits_per_factor>:<16_hex_chars_per_password_char>
-Use code with caution.
+1. **Multi-Chain Twine Beacon Ingestion (`get_curby_hex.sh` / `curby.c`):**
+   * Queries `https://colorado.edu<CHAIN_CID>/pulses/<target>` (latest or a specific pulse index).
+   * Defaults to CURBy-RNG (`bafyriqci6f3st2mg7gq733ho4zvvth32zpy2mtiylixwmhoz6d627eo3jfpmbxepe54u2zdvymonq5sp3armtm4rodxsynsirr5g3xsbd3q4s`), while allowing selection of any CURBy network chain via alias, menu number (`1`–`7`), or full `bafy...` CID.
+   * Extracts the 512-bit (128-hex-character) SHA3-512 CID digest from either DAG-JSON (Base32 CIDv1 `b...`) or binary IPLD CARv1/CBOR payloads (`0x01 <codec> 0x14 0x40` + 64-byte digest).
+   * Automatically adapts to schema differences across chains (ISO-8601 timestamp, OpenWeatherMap Unix integer `dt`, `drand` round fallback, or omitted/binary TSA timestamps).
 
-Supported CURBy Network Chains
+2. **Customizable Hex-to-Operation Mapping (`pair_mappings.conf` & `generate_mappings.sh`):**
+   * `CHUNK_SIZE` is automatically loaded from the selected `pair_mappings.conf` file (and validated during `--verify`).
+   * Maps fixed-width hex chunks to arithmetic/bitwise operators (`+`, `-`, `*`, `^`) via `OP_MAP` and non-zero digits (`1`–`9`, preventing zero-multiplication collapse) via `NUM_MAP`.
+
+3. **Chained Unsigned 64-Bit Evaluation:**
+   * Slices the 128-character hex stream into complete transformation terms of length `CHUNK_SIZE * (1 + DIGITS_PER_FACTOR)`.
+   * Evaluates each password character sequentially using unsigned 64-bit wraparound arithmetic (\(\bmod 2^{64}\)):
+     \[\text{Acc}_{i} = f_{\text{terms}}\big(\text{ASCII}(c_{i}) \oplus \text{Acc}_{i-1}\big) \pmod{2^{64}}, \quad \text{Acc}_{0} = 0\]
+   * Emits a self-describing verifiable hash string:
+     ```text
+     curby:<pulse_index>:c<chunk_size>:d<digits_per_factor>:<16_hex_chars_per_password_char>
+     ```
+
+# Supported CURBy Network Chains
 
 All CURBy chains emit 512-bit SHA3-512 CIDs (used to derive the 128-character hex stream), though payload metadata varies by chain:
 
@@ -64,20 +67,21 @@ test_suite.sh
 	Unified offline & live test harness validating both the Bash scripts and the C binary (--impl c).
 
 
-Requirements
+## Requirements
 
-• Bash Implementation:
-	• bash 4.0+ (associative arrays)
-	• curl
-	• python3 (standard library only: base64, json, re, datetime)
-• C Implementation & Shared Library:
-	• Any C99 / C++11+ compiler (gcc, clang, MSVC, or x86_64-w64-mingw32-gcc for Windows DLL)
-	• libcurl development headers (libcurl4-openssl-dev / curl) for live HTTP functions (-DCURBY_USE_CURL), or build with make no-curl for zero external dependencies.
+* **Bash Implementation:**
+  * `bash` 4.0+ (associative arrays)
+  * `curl`
+  * `python3` (standard library only: `base64`, `json`, `re`, `datetime`)
+* **C Implementation & Shared Library:**
+  * Any C99 / C++11+ compiler (`gcc`, `clang`, MSVC, or `x86_64-w64-mingw32-gcc` for Windows DLL)
+  * `libcurl` development headers (`libcurl4-openssl-dev` / `curl`) for live HTTP functions (`-DCURBY_USE_CURL`), or build with `make no-curl` for zero external dependencies.
 
-CLI Usage (get_curby_hex.sh & curby_cli)
+## CLI Usage (`get_curby_hex.sh` & `curby_cli`)
 
-When -c or -m are omitted in an interactive terminal, both get_curby_hex.sh and curby_cli prompt you to select a chain (defaulting to curby-rng) and a mapping file path (defaulting to ./pair_mappings.conf). Set CURBY_NONINTERACTIVE=1 to skip prompts in automated scripts.
-bash
+When `-c` or `-m` are omitted in an interactive terminal, both `get_curby_hex.sh` and `curby_cli` prompt you to select a chain (defaulting to `curby-rng`) and a mapping file path (defaulting to `./pair_mappings.conf`). Set `CURBY_NONINTERACTIVE=1` to skip prompts in automated scripts.
+
+```bash
 chmod +x get_curby_hex.sh generate_mappings.sh test_suite.sh
 
 # 1. Interactive snapshot (prompts for chain, mapping file, and hidden password)
@@ -97,24 +101,23 @@ chmod +x get_curby_hex.sh generate_mappings.sh test_suite.sh
 ./get_curby_hex.sh -m ./pair_mappings.conf \
   --verify "curby:1649719:c4:d1:0000000000018e4f0000000005400e2f00000011b83107ef00003bcda5796eaf00c9d60e79d615efa93270db3289104f0a3ce3ca8e968aaf8d80cba13c14990f" \
   -p "mySecret"
-Use code with caution.
+```
 
-Generating Custom Mapping Tables
+## Generating Custom Mapping Tables
 
-bash
+```bash
 # Generate a full 2-character sequential mapping table (16^2 = 256 keys)
 ./generate_mappings.sh -l 2 -m sequential -o seq_len2.conf
 
 # Generate a 4-character randomized mapping table (16^4 = 65,536 keys)
 ./generate_mappings.sh -l 4 -m random -o pair_mappings.conf
-Use code with caution.
+```
 
-Building & Using the C / C++ Library (curby.h & curby.c)
+## Building & Using the C / C++ Library (`curby.h` & `curby.c`)
 
+### Build Targets (`Makefile`)
 
-Build Targets (Makefile)
-
-bash
+```bash
 make            # Build libcurby.so (or .dylib on macOS) and curby_cli
 make lib        # Build shared library only
 make cli        # Build standalone CLI binary only
@@ -122,15 +125,15 @@ make no-curl    # Build zero-dependency shared library without libcurl
 make dll        # Cross-compile Windows curby.dll via MinGW-w64
 make install    # Install curby.h, libcurby.so, and curby_cli to /usr/local
 make clean      # Remove build artifacts
-Use code with caution.
+```
 
-Calling Functions & Parameters
+### Calling Functions & Parameters
 
-Include "curby.h" in your C or C++ project. Depending on whether you want the library to fetch pulses over HTTP itself or process a payload you already fetched, call one of the primary entry points:
+Include `"curby.h"` in your C or C++ project. Depending on whether you want the library to fetch pulses over HTTP itself or process a payload you already fetched, call one of the primary entry points:
 
-1. curby_hash_password_live(...) (Built-in HTTP fetch via libcurl)
+#### 1. `curby_hash_password_live(...)` (Built-in HTTP fetch via `libcurl`)
 
-c
+```c
 curby_status_t curby_hash_password_live(
     const char *password,           // [Required] Non-empty password string (e.g., "mySecret")
     const char *chain_id_or_alias,  // [Optional] NULL or "" -> "curby-rng"; or "drand", "weather", "bafy..."
@@ -139,11 +142,11 @@ curby_status_t curby_hash_password_live(
     int digits_per_factor,          // [Optional] <= 0 -> default (1); or >= 1 (e.g., 2)
     curby_result_t *out_result      // [Required] Pointer to a curby_result_t struct to populate
 );
-Use code with caution.
+```
 
-2. curby_hash_password_from_payload(...) (Zero-dependency offline / custom HTTP mode)
+#### 2. `curby_hash_password_from_payload(...)` (Zero-dependency offline / custom HTTP mode)
 
-c
+```c
 curby_status_t curby_hash_password_from_payload(
     const char *password,           // [Required] Non-empty password string
     const uint8_t *raw_payload,     // [Required] Raw bytes of CURBy DAG-JSON or binary CAR response
@@ -153,11 +156,11 @@ curby_status_t curby_hash_password_from_payload(
     int digits_per_factor,          // [Optional] <= 0 -> default (1)
     curby_result_t *out_result      // [Required] Pointer to a curby_result_t struct to populate
 );
-Use code with caution.
+```
 
-3. curby_verify_password_live(...) / curby_verify_hash_from_payload(...) (Verification)
+#### 3. `curby_verify_password_live(...)` / `curby_verify_hash_from_payload(...)` (Verification)
 
-c
+```c
 curby_status_t curby_verify_password_live(
     const char *password,           // [Required] Candidate password to check
     const char *chain_id_or_alias,  // [Optional] NULL -> "curby-rng"
@@ -166,7 +169,7 @@ curby_status_t curby_verify_password_live(
     bool *out_is_match,             // [Optional] Set to true if password matches, false otherwise
     curby_result_t *out_result      // [Optional] Populated result struct (pass NULL if not needed)
 );
-Use code with caution.
+```
 
 Working with the Returned curby_result_t Data Type
 
@@ -307,3 +310,7 @@ make test-live      # Run offline + live network suites for both Bash and C
 ./test_suite.sh --live
 ./test_suite.sh --live --impl c --native-bin ./curby_cli
 ```
+
+License
+
+Licensed under the GNU General Public License v3.0 — see LICENSE for details.
