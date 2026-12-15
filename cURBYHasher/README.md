@@ -49,6 +49,7 @@ You can also pass any custom Twine chain CID beginning with `bafy...`.
 |---|---|
 | `get_curby_hex.sh` | Bash + Python CLI utility supporting interactive prompts, snapshot, `--poll`, and `--verify` modes. |
 | `generate_mappings.sh` | Mapping generator creating `pair_mappings.conf` files in sequential or random mode (`-l 1..128`). |
+| `generate_mappings.c` | Standalone zero-dependency C99 port of `generate_mappings.sh` (`generate_mappings` / `generate_mappings.exe`) seeded via OS entropy (`/dev/urandom` or Windows `BCryptGenRandom`). |
 | `pair_mappings.conf` | Pre-generated 4-character random hex lookup table ($16^4 = 65,536$ entries per map). |
 | `curby.h` & `curby.c` | Portable C99/C++ library exposing structured types (`curby_result_t`) with zero external dependencies (optional `libcurl` HTTP support). |
 | `main.c` | Standalone C CLI wrapper (`curby_cli`) built on `curby.h` / `curby.c`. |
@@ -99,6 +100,21 @@ chmod +x get_curby_hex.sh generate_mappings.sh test_suite.sh
 
 # Generate a 4-character randomized mapping table (16^4 = 65,536 keys)
 ./generate_mappings.sh -l 4 -m random -o pair_mappings.conf
+```
+
+#### Standalone C99 Generator (`generate_mappings.c`)
+If you prefer a native binary without Bash (or are running on Windows):
+
+```bash
+# Compile on Linux / macOS
+cc -O2 -std=c99 -Wall -Wextra -pedantic generate_mappings.c -o generate_mappings
+
+# Cross-compile for Windows (MinGW-w64)
+x86_64-w64-mingw32-gcc -O2 -std=c99 -Wall -Wextra -pedantic generate_mappings.c -o generate_mappings.exe -lbcrypt
+
+# Generate sequential or randomized mapping tables
+./generate_mappings -l 2 -m sequential -o seq_len2.conf
+./generate_mappings -l 4 -m random -o pair_mappings.conf
 ```
 
 ## Building & Using the C / C++ Library (`curby.h` & `curby.c`)

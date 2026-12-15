@@ -17,13 +17,15 @@ endif
 LIB_TARGET  := libcurby.$(SHARED_EXT)
 DLL_TARGET  := curby.dll
 CLI_TARGET  := curby_cli
+GEN_TARGET     := generate_mappings
+GEN_WIN_TARGET := generate_mappings.exe
 
 PREFIX      ?= /usr/local
 INCLUDEDIR  ?= $(PREFIX)/include
 LIBDIR      ?= $(PREFIX)/lib
 BINDIR      ?= $(PREFIX)/bin
 
-.PHONY: all lib cli dll no-curl test test-bash test-c test-live install clean help
+.PHONY: all lib cli dll gen gen-win no-curl test test-bash test-c test-live install clean help
 
 all: $(LIB_TARGET) $(CLI_TARGET)
 
@@ -47,6 +49,16 @@ no-curl: curby.c curby.h
 $(DLL_TARGET): curby.c curby.h
 	$(MINGW_CC) $(CFLAGS) -DCURBY_BUILD_SHARED $(SHARED_FLAGS) curby.c -o $@
 
+gen: $(GEN_TARGET)
+
+gen-win: $(GEN_WIN_TARGET)
+
+$(GEN_TARGET): generate_mappings.c
+	$(CC) $(CFLAGS) generate_mappings.c -o $@
+
+$(GEN_WIN_TARGET): generate_mappings.c
+	$(MINGW_CC) $(CFLAGS) generate_mappings.c -o $@ -lbcrypt
+
 test: test-bash test-c
 
 test-bash:
@@ -66,7 +78,7 @@ install: $(LIB_TARGET) $(CLI_TARGET)
 	install -m 0755 $(CLI_TARGET) $(DESTDIR)$(BINDIR)/$(CLI_TARGET)
 
 clean:
-	rm -f libcurby.so libcurby.dylib $(DLL_TARGET) $(CLI_TARGET) *.o
+	rm -f libcurby.so libcurby.dylib $(DLL_TARGET) $(CLI_TARGET) $(GEN_TARGET) $(GEN_WIN_TARGET) *.o
 
 help:
 	@echo "CURBy Hasher Build Targets:"
@@ -75,6 +87,8 @@ help:
 	@echo "  make cli        - Build standalone CLI binary ($(CLI_TARGET)) only"
 	@echo "  make no-curl    - Build zero-dependency $(LIB_TARGET) without libcurl"
 	@echo "  make dll        - Cross-compile Windows $(DLL_TARGET) via MinGW"
+	@echo "  make gen        - Build standalone C99 mapping generator ($(GEN_TARGET))"
+	@echo "  make gen-win    - Cross-compile Windows $(GEN_WIN_TARGET) via MinGW"
 	@echo "  make test       - Run offline test suites for both Bash and C"
 	@echo "  make test-live  - Run full offline + live network suites for Bash and C"
 	@echo "  make install    - Install headers, library, and CLI to $(PREFIX)"

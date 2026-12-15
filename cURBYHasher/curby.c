@@ -935,6 +935,7 @@ CURBY_API curby_status_t curby_verify_password_live(
     (void)chain_id_or_alias;
     (void)verify_hash_str;
     (void)map_path;
+    (void)out_result;
     if (out_is_match) *out_is_match = false;
     return CURBY_ERR_NO_HTTP_SUPPORT;
     #endif

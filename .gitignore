@@ -15,3 +15,10 @@ cURBYHasher/curby_cli
 Thumbs.db
 *~
 *.swp
+libcurby.so
+libcurby.dylib
+curby.dll
+curby_cli
+generate_mappings
+generate_mappings.exe
+*.o
