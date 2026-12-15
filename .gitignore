@@ -22,3 +22,4 @@ curby_cli
 generate_mappings
 generate_mappings.exe
 *.o
+pair_mappings.conf
