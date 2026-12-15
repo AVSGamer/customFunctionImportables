@@ -263,9 +263,11 @@ Below is the verified test run log executing on the **Pure Zero-Dependency 64-bi
 
 # CURBy Randomness Mapping & Quantifiable Password Hasher
 
-Project Status: EARLY PROOF OF CONCEPT
-Built as an early proof of concept. Expect breaking changes, incomplete edge-case coverage, and active API iteration.
-A deterministic transformation utility and portable C99/C++ library (curby.h / curby.c) that fetches 512-bit SHA3-512 randomness pulses from the University of Colorado Boulder CURBy (Colorado University Randomness Beacon) Twine network, maps hex chunks into mathematical operators and numeric factors, and evaluates chained unsigned 64-bit integer operations across input passwords.
+> [!WARNING]
+> **Project Status: EARLY PROOF OF CONCEPT**  
+> Built as an early proof of concept. Expect breaking changes, incomplete edge-case coverage, and active API iteration.
+
+A deterministic transformation utility and portable C99/C++ library (`curby.h` / `curby.c`) that fetches 512-bit SHA3-512 randomness pulses from the University of Colorado Boulder CURBy (Colorado University Randomness Beacon) Twine network, maps hex chunks into mathematical operators and numeric factors, and evaluates chained unsigned 64-bit integer operations across input passwords.
 
 ## Core Architecture
 
@@ -288,47 +290,33 @@ A deterministic transformation utility and portable C99/C++ library (curby.h / c
      curby:<pulse_index>:c<chunk_size>:d<digits_per_factor>:<16_hex_chars_per_password_char>
      ```
 
-# Supported CURBy Network Chains
+## Supported CURBy Network Chains
 
 All CURBy chains emit 512-bit SHA3-512 CIDs (used to derive the 128-character hex stream), though payload metadata varies by chain:
 
-#	Alias	Chain Name	Status	Metadata & Timestamp Behavior
-1
-	curby-rng (Default)	CURBy-RNG	Active (60s)	Standard ISO-8601 payload.timestamp and index.
-2
-	drand	drand Mirror	Active	Omits ISO timestamp (unavailable (omitted-by-chain)); uses round / index.
-3
-	curby-q	CURBy-Q (DIRNG)	Paused / Historical	Multi-phase quantum rounds; timestamp depends on pulse phase.
-4
-	bell	NIST Bell Experiment	Paused / Historical	Status/queued/result union payload with ISO timestamp.
-5
-	timestamp	CURBy-Timestamp	Paused / Historical	RFC 3161 TSA token (freetsa.org); omits plain ISO timestamp.
-6
-	seam	Seam Chain	Active	ES256-signed logical separator chain with minimal ISO timestamp.
-7
-	weather	Weather Chain	Active (5m)	ES256-signed Boulder weather; converts Unix integer dt to UTC ISO-8601.
+| # | Alias | Chain Name | Status | Metadata & Timestamp Behavior |
+|---|---|---|---|---|
+| 1 | `curby-rng` *(Default)* | CURBy-RNG | Active (60s) | Standard ISO-8601 `payload.timestamp` and `index`. |
+| 2 | `drand` | drand Mirror | Active | Omits ISO timestamp (`unavailable (omitted-by-chain)`); uses `round` / `index`. |
+| 3 | `curby-q` | CURBy-Q (DIRNG) | Paused / Historical | Multi-phase quantum rounds; timestamp depends on pulse phase. |
+| 4 | `bell` | NIST Bell Experiment | Paused / Historical | Status/queued/result union payload with ISO timestamp. |
+| 5 | `timestamp` | CURBy-Timestamp | Paused / Historical | RFC 3161 TSA token (`freetsa.org`); omits plain ISO timestamp. |
+| 6 | `seam` | Seam Chain | Active | ES256-signed logical separator chain with minimal ISO timestamp. |
+| 7 | `weather` | Weather Chain | Active (5m) | ES256-signed Boulder weather; converts Unix integer `dt` to UTC ISO-8601. |
 
-You can also pass any custom Twine chain CID beginning with bafy....
+You can also pass any custom Twine chain CID beginning with `bafy...`.
 
-Repository Files
+## Repository Files
 
-
-File	Description
-get_curby_hex.sh
-	Bash + Python CLI utility supporting interactive prompts, snapshot, --poll, and --verify modes.
-generate_mappings.sh
-	Mapping generator creating pair_mappings.conf files in sequential or random mode (-l 1..128).
-pair_mappings.conf
-	Pre-generated 4-character random hex lookup table (\(16^4 = 65,536\) entries per map).
-curby.h & curby.c
-	Portable C99/C++ library exposing structured types (curby_result_t) with zero external dependencies (optional libcurl HTTP support).
-main.c
-	Standalone C CLI wrapper (curby_cli) built on curby.h / curby.c.
-Makefile
-	Build and test automation for libcurby.so / libcurby.dylib, curby.dll, curby_cli, and test suites.
-test_suite.sh
-	Unified offline & live test harness validating both the Bash scripts and the C binary (--impl c).
-
+| File | Description |
+|---|---|
+| `get_curby_hex.sh` | Bash + Python CLI utility supporting interactive prompts, snapshot, `--poll`, and `--verify` modes. |
+| `generate_mappings.sh` | Mapping generator creating `pair_mappings.conf` files in sequential or random mode (`-l 1..128`). |
+| `pair_mappings.conf` | Pre-generated 4-character random hex lookup table ($16^4 = 65,536$ entries per map). |
+| `curby.h` & `curby.c` | Portable C99/C++ library exposing structured types (`curby_result_t`) with zero external dependencies (optional `libcurl` HTTP support). |
+| `main.c` | Standalone C CLI wrapper (`curby_cli`) built on `curby.h` / `curby.c`. |
+| `Makefile` | Build and test automation for `libcurby.so` / `libcurby.dylib`, `curby.dll`, `curby_cli`, and test suites. |
+| `test_suite.sh` | Unified offline & live test harness validating both the Bash scripts and the C binary (`--impl c`). |
 
 ## Requirements
 
