@@ -1,20 +1,17 @@
-# --- Compiled Binaries & Libraries ---
-*.dll
-*.exe
+# Compiled shared libraries and binaries
 *.so
 *.dylib
+*.dll
+*.exe
+*.o
 *.a
 *.lib
+*.exp
+curby_cli
+cURBYHasher/curby_cli
 
-# --- Temporary Test Artifacts ---
-*.tmp
-*.log
-num_test_out.tmp
-
-# --- IDE & System Files ---
-.vs/
-.vscode/
-*.suo
-*.user
-Thumbs.db
+# Editor / OS temporary files
 .DS_Store
+Thumbs.db
+*~
+*.swp

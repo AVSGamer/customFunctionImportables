@@ -1,67 +1,51 @@
-name: Automated Cross-Language Binary Compilation
+name: Build & Release Multi-Language Libraries
 
 on:
   push:
     tags:
-      - 'v*' # Triggers automatically when you push a version tag (e.g., v1.0.0)
+      - 'v*' # Triggers automatically whenever you push a tag like v1.0.0
+
+permissions:
+  contents: write
 
 jobs:
-  build-windows:
-    runs-on: windows-latest
-    steps:
-      - name: Checkout Code Repository
-        uses: actions/checkout@v4
-
-      - name: Compile Windows 64-bit DLL
-        run: |
-          gcc -shared -o americanNumberWordsToNumericals.dll americanNumberWordsToNumericals.c
-
-      - name: Upload Windows Asset
-        uses: actions/upload-artifact@v4
-        with:
-          name: windows-binary
-          path: americanNumberWordsToNumericals.dll
-
-  build-linux:
+  build-and-release:
     runs-on: ubuntu-latest
+
     steps:
-      - name: Checkout Code Repository
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Compile Linux 64-bit Shared Object
+      - name: Install Linux GCC, MinGW Cross-Compiler & libcurl
         run: |
-          gcc -shared -fPIC -o americanNumberWordsToNumericals.so americanNumberWordsToNumericals.c
+          sudo apt-get update
+          sudo apt-get install -y gcc mingw-w64 libcurl4-openssl-dev
 
-      - name: Upload Linux Asset
-        uses: actions/upload-artifact@v4
-        with:
-          name: linux-binary
-          path: americanNumberWordsToNumericals.so
+      - name: Compile W2N Linux (.so) and Windows (.dll)
+        run: |
+          cd W2N
+          gcc -O3 -shared -fPIC americanNumberWordsToNumericals.c -o ../americanNumberWordsToNumericals.so
+          x86_64-w64-mingw32-gcc -O3 -shared americanNumberWordsToNumericals.c -o ../americanNumberWordsToNumericals.dll
 
-  release:
-    needs: [build-windows, build-linux]
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
+      - name: Compile & Test cURBYHasher Linux (.so) and Windows (.dll)
+        run: |
+          cd cURBYHasher
+          make
+          make test
+          make dll
+          cp libcurby.so ../libcurby.so
+          cp curby.dll ../curby.dll
+          cp curby.h ../curby.h
+          cp pair_mappings.conf ../pair_mappings.conf
 
-      - name: Download Windows Artifacts
-        uses: actions/download-artifact@v4
-        with:
-          name: windows-binary
-
-      - name: Download Linux Artifacts
-        uses: actions/download-artifact@v4
-        with:
-          name: linux-binary
-
-      - name: Generate Automated Release Production Package
-        uses: softprops/action-gh-release@v1
+      - name: Create GitHub Release & Attach Binaries
+        uses: softprops/action-gh-release@v2
         with:
           files: |
-            americanNumberWordsToNumericals.dll
             americanNumberWordsToNumericals.so
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+            americanNumberWordsToNumericals.dll
+            libcurby.so
+            curby.dll
+            curby.h
+            pair_mappings.conf
+          generate_release_notes: true

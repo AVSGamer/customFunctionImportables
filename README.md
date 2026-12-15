@@ -1,6 +1,20 @@
-# customFunctionImportables
-A collection of custom functions I made to be importable into supposedly any language for use,
+customFunctionImportables
 
+A collection of custom, portable C libraries and utilities designed for foreign function interface (FFI) inclusion across programming languages (C/C++, Python, Node.js, C#, Rust, and more).
+
+Repository Structure
+
+Show Code
+Download diagram SVG
+
+Included Libraries
+
+1. W2N/ — High-Performance Word-to-Numerical Engine
+A zero-header C engine that parses American English number phrases up to Quadrillions into unsigned 64-bit integers (americanNumberWordsToNumericals.dll / .so).
+2. cURBYHasher/ — CURBy Randomness Mapping & Quantifiable Password Hasher
+A multi-chain randomness beacon hasher and portable C99/C++ library (curby.dll / libcurby.so) that fetches 512-bit SHA3-512 pulses from the University of Colorado Boulder CURBy Twine network, maps hex chunks into arithmetic/bitwise operators (+, -, *, ^) and non-zero digits (1–9), and computes chained 64-bit password hashes.
+
+1. W2N (Word-to-Numerical Engine)
 # High-Performance Word-to-Numerical Engine
 
 A zero-dependency, ultra-portable C engine that instantly converts American English number words into 64-bit unsigned integers. It supports precise grammatical validation and handles values up to **Quadrillions** natively, safely bypassing traditional 32-bit math limitations.
@@ -247,3 +261,48 @@ Below is the verified test run log executing on the **Pure Zero-Dependency 64-bi
 | 🟢 **PASS** | `"nine hundred ninety nine quadrillion nine hundred ninety nine trillion nine hundred ninety nine billion nine hundred ninety nine million nine hundred ninety nine thousand nine hundred ninety nine"` | `999999999999999999` |
 
 ***
+
+2. cURBYHasher
+
+Status: EARLY PROOF OF CONCEPT — Expect breaking changes, incomplete edge-case coverage, and active API iteration.
+
+Highlights
+
+• Multi-Chain Twine Support: Defaults to curby-rng and supports drand, curby-q, bell, timestamp, seam, weather, or any custom bafy... chain CID, decoding both DAG-JSON and binary IPLD CARv1 payloads.
+• Customizable Hex Mappings: Automatically reads CHUNK_SIZE from pair_mappings.conf (generated via generate_mappings.sh in sequential or random mode).
+• Verifiable Output Format: Produces self-describing records (curby:<pulse_index>:c<chunk_size>:d<digits_per_factor>:<hex_blocks>) verifiable offline or against historical pulses.
+• Cross-Language FFI & CLI: Compiles into libcurby.so / libcurby.dylib, curby.dll (MinGW-w64), or a standalone CLI (curby_cli), alongside the Bash implementation (get_curby_hex.sh).
+
+Quick Start (cURBYHasher/)
+
+bash
+cd cURBYHasher
+
+# Build shared library (libcurby.so) and standalone CLI (curby_cli)
+make
+
+# Run offline and live test suites (19/19 checks across Bash and C)
+make test-live
+Use code with caution.
+
+C / C++ Integration Example
+
+c
+#include <stdio.h>
+#include "cURBYHasher/curby.h"
+
+int main(void) {
+    curby_result_t out;
+    if (curby_hash_password_live("myPass", NULL, NULL, NULL, 0, &out) != CURBY_OK) {
+        return 1;
+    }
+    printf("Hash: %s\n", out.formatted_hash);
+    curby_free_result(&out);
+    return 0;
+}
+Use code with caution.
+See cURBYHasher/README.md for complete CLI options, chain schema notes, Makefile targets, and FFI details.
+
+License
+
+Licensed under the GNU General Public License v3.0 — see LICENSE for details.
