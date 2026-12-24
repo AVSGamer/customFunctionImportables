@@ -312,7 +312,7 @@ You can also pass any custom Twine chain CID beginning with `bafy...`.
 |---|---|
 | `get_curby_hex.sh` | Bash + Python CLI utility supporting interactive prompts, snapshot, `--poll`, and `--verify` modes. |
 | `generate_mappings.sh` | Mapping generator creating `pair_mappings.conf` files in sequential or random mode (`-l 1..128`). |
-| `pair_mappings.conf` | Pre-generated 4-character random hex lookup table ($16^4 = 65,536$ entries per map). |
+| `pair_mappings.conf` | User-generated via generate_mappings.sh or generate_mappings. |
 | `curby.h` & `curby.c` | Portable C99/C++ library exposing structured types (`curby_result_t`) with zero external dependencies (optional `libcurl` HTTP support). |
 | `main.c` | Standalone C CLI wrapper (`curby_cli`) built on `curby.h` / `curby.c`. |
 | `Makefile` | Build and test automation for `libcurby.so` / `libcurby.dylib`, `curby.dll`, `curby_cli`, and test suites. |
